@@ -1,0 +1,17 @@
+{
+  "name": "agent-book-pdf-build",
+  "version": "1.0.0",
+  "description": "Build the Agent book Markdown chapters into a single PDF (pandoc + mermaid + Paged.js + Chromium)",
+  "scripts": {
+    "build": "python3 build_pdf.py"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "mermaid": "^13.0.0",
+    "pagedjs": "^0.4.3"
+  },
+  "private": true
+}

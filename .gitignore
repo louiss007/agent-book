@@ -219,3 +219,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 _writing/*
+
+# PDF build toolchain deps
+scripts/node_modules/

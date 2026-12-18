@@ -1,0 +1,641 @@
+/* ============================================================
+   AI Agent 从原理到实践 — 打印样式（Paged.js + Chromium）
+   ============================================================ */
+
+:root {
+  --ink: #1a1a1a;
+  --muted: #5b6470;
+  --line: #d8dee6;
+  --accent: #1f4e8c;
+  --accent-soft: #eef4fb;
+  --code-bg: #f6f8fa;
+  --info: #1f6feb;
+  --info-bg: #eef5ff;
+  --warning: #b7791f;
+  --warning-bg: #fff8e6;
+  --success: #1f7a4d;
+  --success-bg: #edf9f2;
+  --danger: #b42318;
+  --danger-bg: #fef1f0;
+}
+
+/* ---------- 页面 ---------- */
+@page {
+  size: A4;
+  margin: 22mm 19mm 20mm 19mm;
+
+  @top-left {
+    content: string(book-title);
+    font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+    font-size: 8pt;
+    color: #8a94a3;
+    letter-spacing: 0.02em;
+  }
+  @top-right {
+    content: string(chapter-title);
+    font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+    font-size: 8pt;
+    color: #8a94a3;
+  }
+  @bottom-center {
+    content: counter(page);
+    font-family: "Helvetica Neue", "Hiragino Sans GB", sans-serif;
+    font-size: 9pt;
+    color: #6b7280;
+  }
+}
+
+@page cover {
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+@page part {
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+@page toc {
+  @top-left { content: "目录"; }
+  @top-right { content: none; }
+}
+
+@page front {
+  @top-right { content: none; }
+}
+
+/* ---------- 基础排版 ---------- */
+html {
+  font-size: 10.5pt;
+}
+
+body {
+  margin: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  color: var(--ink);
+  line-height: 1.75;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  hyphens: auto;
+}
+
+p {
+  margin: 0 0 0.55em 0;
+  orphans: 2;
+  widows: 2;
+}
+
+strong {
+  font-weight: 700;
+  color: #111;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+em {
+  font-style: normal;
+  font-weight: 600;
+  color: #222;
+}
+
+/* Paged.js 会给跨页拆分的块加 data-align-last-split-element="justify"，
+   其 text-align-last 会继承到标题、列表、目录等，导致短行被拉伸，这里统一关闭 */
+[data-align-last-split-element='justify'] {
+  text-align-last: auto !important;
+}
+
+/* ---------- 标题 ---------- */
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Hiragino Sans GB", "Heiti SC", "Noto Sans CJK SC", sans-serif;
+  color: #111;
+  line-height: 1.35;
+  text-align: left;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.chapter > h1 {
+  string-set: chapter-title content(text);
+  font-size: 22pt;
+  font-weight: 700;
+  margin: 0 0 1.2em 0;
+  padding-bottom: 0.5em;
+  border-bottom: 2pt solid var(--accent);
+  letter-spacing: 0.01em;
+}
+
+h2 {
+  font-size: 15pt;
+  margin: 1.6em 0 0.6em 0;
+  padding-left: 0.5em;
+  border-left: 3.5pt solid var(--accent);
+}
+
+h3 {
+  font-size: 12.5pt;
+  margin: 1.3em 0 0.45em 0;
+  color: #1c2b3a;
+}
+
+h4 {
+  font-size: 11pt;
+  margin: 1.1em 0 0.35em 0;
+  color: #27384a;
+}
+
+/* ---------- 列表 ---------- */
+ul, ol {
+  margin: 0.3em 0 0.75em 0;
+  padding-left: 1.6em;
+}
+
+li {
+  margin: 0.18em 0;
+}
+
+li > p {
+  margin: 0.15em 0;
+}
+
+/* ---------- 引用 ---------- */
+blockquote {
+  margin: 0.9em 0;
+  padding: 0.65em 1em;
+  background: #f7f9fc;
+  border-left: 3pt solid #9db4d0;
+  color: #33404f;
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 9.8pt;
+  break-inside: avoid;
+}
+
+blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- 代码 ---------- */
+code {
+  font-family: "Menlo", "SFMono-Regular", "Consolas", monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 0.08em 0.32em;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  font-family: "Menlo", "SFMono-Regular", "Consolas", monospace;
+  font-size: 8.2pt;
+  line-height: 1.5;
+  background: var(--code-bg);
+  border: 0.5pt solid #e3e8ee;
+  border-radius: 4px;
+  padding: 0.7em 0.9em;
+  margin: 0.7em 0 0.9em 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  border-radius: 0;
+  overflow-wrap: inherit;
+}
+
+pre > code.code-lines {
+  display: block;
+  white-space: normal;
+}
+
+pre .cl {
+  display: block;
+  white-space: pre-wrap;
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+}
+
+/* Pandoc 语法高亮（浅色主题） */
+code span.kw { color: #0033b3; font-weight: 600; }
+code span.dt { color: #871094; }
+code span.st { color: #067d17; }
+code span.dv, code span.bn, code span.fl { color: #1750eb; }
+code span.ch { color: #067d17; }
+code span.co { color: #8c8c8c; font-style: italic; }
+code span.fu { color: #00627a; }
+code span.at { color: #9e880d; }
+code span.op { color: #333; }
+code span.cf { color: #0033b3; font-weight: 600; }
+code span.ex { color: #333; }
+
+/* ---------- 表格 ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8em 0 1.1em 0;
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 8.8pt;
+  line-height: 1.55;
+  text-align: left;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+th {
+  overflow-wrap: break-word;
+  word-break: normal;
+  background: var(--accent-soft);
+  color: #17395f;
+  font-weight: 600;
+  padding: 0.45em 0.6em;
+  border-bottom: 1.2pt solid #b8c9dc;
+  border-top: 0.6pt solid #b8c9dc;
+  text-align: left;
+  vertical-align: top;
+}
+
+td {
+  padding: 0.42em 0.6em;
+  border-bottom: 0.5pt solid var(--line);
+  vertical-align: top;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+tbody tr:nth-child(even) td {
+  background: #fafbfd;
+}
+
+/* ---------- 提示框（GitBook hint） ---------- */
+.hint {
+  margin: 1em 0;
+  padding: 0.75em 1em 0.75em 1.05em;
+  border-left: 3.5pt solid var(--info);
+  border-radius: 0 4px 4px 0;
+  background: var(--info-bg);
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 9.8pt;
+  line-height: 1.65;
+  break-inside: avoid;
+}
+
+.hint::before {
+  display: inline-block;
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.1em 0.55em;
+  margin-right: 0.55em;
+  border-radius: 3px;
+  color: #fff;
+  background: var(--info);
+  vertical-align: 0.12em;
+}
+
+.hint-info::before { content: "提示"; }
+.hint-warning {
+  border-left-color: var(--warning);
+  background: var(--warning-bg);
+}
+.hint-warning::before { content: "注意"; background: var(--warning); }
+.hint-success {
+  border-left-color: var(--success);
+  background: var(--success-bg);
+}
+.hint-success::before { content: "要点"; background: var(--success); }
+.hint-danger {
+  border-left-color: var(--danger);
+  background: var(--danger-bg);
+}
+.hint-danger::before { content: "警告"; background: var(--danger); }
+
+.hint > p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Tabs（GitBook tabs 在纸质书中按顺序展开） ---------- */
+.tabs {
+  margin: 0.9em 0;
+  border: 0.6pt solid var(--line);
+  border-radius: 4px;
+  padding: 0.7em 0.9em;
+}
+
+.tab + .tab {
+  margin-top: 0.7em;
+  padding-top: 0.6em;
+  border-top: 0.5pt dashed var(--line);
+}
+
+.tab-title {
+  break-after: avoid;
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-weight: 700;
+  font-size: 9.6pt;
+  color: var(--accent);
+  margin: 0 0 0.35em 0;
+}
+
+/* ---------- details / summary（折叠内容在书中展开） ---------- */
+details {
+  margin: 1em 0;
+  padding: 0.75em 1em;
+  border: 0.6pt solid #d9e2ec;
+  border-radius: 4px;
+  background: #fbfcfd;
+  font-size: 9.8pt;
+}
+
+summary {
+  cursor: default;
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-weight: 700;
+  color: #17447a;
+  margin-bottom: 0.45em;
+}
+
+summary::marker {
+  content: "▸ ";
+  color: var(--accent);
+}
+
+details > p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Mermaid 图 ---------- */
+.mermaid-figure {
+  margin: 1em 0 1.2em 0;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.mermaid-figure svg,
+.mermaid-figure img {
+  max-width: 100%;
+  max-height: 215mm;
+  width: auto;
+  height: auto;
+}
+
+.mermaid-figure.mermaid-error pre {
+  text-align: left;
+}
+
+/* ---------- 封面 ---------- */
+.cover {
+  page: cover;
+  height: 297mm;
+  width: 210mm;
+  box-sizing: border-box;
+  padding: 46mm 22mm 22mm 22mm;
+  background: linear-gradient(160deg, #0f2238 0%, #173a62 55%, #1f4e8c 100%);
+  color: #fff;
+  break-after: page;
+  position: relative;
+}
+
+.cover .cover-kicker {
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 11pt;
+  letter-spacing: 0.32em;
+  color: #9fc3ea;
+  margin-bottom: 16mm;
+  text-transform: uppercase;
+}
+
+.cover h1 {
+  string-set: book-title content(text);
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 34pt;
+  line-height: 1.3;
+  color: #fff;
+  margin: 0 0 8mm 0;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.cover .cover-subtitle {
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 16pt;
+  line-height: 1.6;
+  color: #d6e6f7;
+  margin: 0 0 18mm 0;
+  font-weight: 400;
+}
+
+.cover .cover-rule {
+  width: 36mm;
+  height: 2.2pt;
+  background: #6fb1ff;
+  margin-bottom: 14mm;
+}
+
+.cover .cover-desc {
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 11pt;
+  line-height: 1.9;
+  color: #c9dcef;
+  max-width: 125mm;
+}
+
+.cover .cover-footer {
+  position: absolute;
+  left: 22mm;
+  right: 22mm;
+  bottom: 22mm;
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 10pt;
+  color: #a9c6e4;
+  border-top: 0.6pt solid rgba(255, 255, 255, 0.25);
+  padding-top: 5mm;
+}
+
+/* ---------- 部分扉页 ---------- */
+.part-page {
+  page: part;
+  height: 297mm;
+  width: 210mm;
+  box-sizing: border-box;
+  padding: 0 30mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  break-before: page;
+  background: #f4f7fb;
+}
+
+.part-page .part-label {
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 11pt;
+  letter-spacing: 0.25em;
+  color: var(--accent);
+  margin-bottom: 6mm;
+}
+
+.part-page .part-heading {
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 28pt;
+  font-weight: 700;
+  color: #10243a;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.part-page .part-rule {
+  width: 28mm;
+  height: 2pt;
+  background: var(--accent);
+  margin-top: 8mm;
+}
+
+/* ---------- 目录 ---------- */
+.toc-page {
+  page: toc;
+  break-before: page;
+  break-after: page;
+}
+
+.toc-page h1 {
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 22pt;
+  margin: 0 0 1em 0;
+  padding-bottom: 0.45em;
+  border-bottom: 2pt solid var(--accent);
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list li {
+  margin: 0;
+}
+
+.toc-list a {
+  color: var(--ink);
+  display: block;
+}
+
+.toc-entry a {
+  display: flex;
+  align-items: baseline;
+}
+
+.toc-title {
+  flex: 0 1 auto;
+}
+
+.toc-dots {
+  flex: 1 1 auto;
+  border-bottom: 0.7pt dotted #b8c4d0;
+  margin: 0 0.45em;
+  transform: translateY(-0.28em);
+}
+
+.toc-entry a::after {
+  flex: 0 0 auto;
+  content: target-counter(attr(href), page);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.toc-part {
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-weight: 700;
+  font-size: 10.5pt;
+  color: var(--accent);
+  margin: 0.95em 0 0.25em 0 !important;
+  padding-bottom: 0.15em;
+  break-after: avoid;
+  page-break-after: avoid;
+  border-bottom: 0.5pt solid #c9d6e5;
+}
+
+.toc-entry {
+  font-family: "Hiragino Sans GB", "Heiti SC", sans-serif;
+  font-size: 9.6pt;
+  line-height: 2.05;
+}
+
+
+
+.toc-entry.toc-front a {
+  color: #33404f;
+}
+
+/* ---------- 章 ---------- */
+.chapter {
+  break-before: page;
+}
+
+.chapter.front-matter {
+  page: front;
+}
+
+
+/* 段落内的图片 / 横线 */
+hr {
+  border: none;
+  border-top: 0.6pt solid var(--line);
+  margin: 1.4em 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* MathML */
+math {
+  font-size: 1.02em;
+}
+
+/* ============================================================
+   打印输出（Paged.js 分页后，交给 Chromium print-to-pdf）
+   ============================================================ */
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .pagedjs_pages {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .pagedjs_page {
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .pagedjs_page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
